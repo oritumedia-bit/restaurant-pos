@@ -4,11 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Restaurant POS</title>
+<meta name="theme-color" content="#14285a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
-:root{--ink:#1c2a23;--mute:#5d6b63;--paper:#eef2ec;--card:#fff;--line:#d4dcd2;--pepper:#c4301d;--oil:#e6a114;--ok:#1f7a4d;--onpepper:#fff;
+:root{--ink:#0a0e1a;--mute:#4b5568;--paper:#edf0f6;--card:#fff;--line:#cbd3e1;--pepper:#e8590c;--oil:#ffa726;--ok:#1f7a4d;--onpepper:#0a0e1a;--navy:#14285a;--price:#14285a;--bad:#c62828;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e8efe9;--mute:#9bab9f;--paper:#121a16;--card:#1b2620;--line:#2c3a32;--pepper:#ea5a45;--oil:#f0b53a;--ok:#4cc58a;--onpepper:#1a0a07;color-scheme:dark}}
-:root[data-theme="dark"]{--ink:#e8efe9;--mute:#9bab9f;--paper:#121a16;--card:#1b2620;--line:#2c3a32;--pepper:#ea5a45;--oil:#f0b53a;--ok:#4cc58a;--onpepper:#1a0a07;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#eaf0ff;--mute:#9aa7c7;--paper:#060a14;--card:#0f1830;--line:#243460;--pepper:#ff7a1a;--oil:#ffa726;--ok:#4cc58a;--onpepper:#0a0e1a;--navy:#1b2f6b;--price:#ff9a3d;--bad:#ff6b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#eaf0ff;--mute:#9aa7c7;--paper:#060a14;--card:#0f1830;--line:#243460;--pepper:#ff7a1a;--oil:#ffa726;--ok:#4cc58a;--onpepper:#0a0e1a;--navy:#1b2f6b;--price:#ff9a3d;--bad:#ff6b6b;color-scheme:dark}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif}
@@ -20,15 +26,15 @@ button.pri{background:var(--pepper);border-color:var(--pepper);color:var(--onpep
 button.quiet{background:transparent}
 input,select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
 .wrap{max-width:1100px;margin:0 auto;padding:12px 14px 40px}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0 12px;flex-wrap:wrap}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:12px;background:var(--navy);color:#fff;border-radius:14px;flex-wrap:wrap}.bar h2{color:#fff}.bar .off{border-color:rgba(255,255,255,.4)}.bar .tabs button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tabs button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tabs button.on,.bar .tabs button.on{background:var(--pepper);color:var(--onpepper);border-color:var(--pepper);font-weight:600}
 .login{max-width:340px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
 .login h1{font-size:1.6rem;margin-bottom:4px}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .dots{display:flex;gap:10px;justify-content:center;margin:16px 0 4px;min-height:16px}
 .dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.dots i.f{background:var(--ink)}
-.err{color:var(--pepper);min-height:1.4em;text-align:center;margin:6px 0 0;font-size:.9rem}
+.err{color:var(--bad);min-height:1.4em;text-align:center;margin:6px 0 0;font-size:.9rem}
 .till{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
 @media(max-width:800px){.till{grid-template-columns:1fr}}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -36,7 +42,7 @@ input,select{background:var(--card);border:1px solid var(--line);border-radius:1
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .item{text-align:left;display:flex;flex-direction:column;gap:4px;min-height:84px;padding:12px}
 .item b{font-weight:700}
-.item .p{color:var(--pepper);font-weight:600}.item .s{color:var(--mute);font-size:.82rem}
+.item .p{color:var(--price);font-weight:600}.item .s{color:var(--mute);font-size:.82rem}
 .item:disabled{opacity:.45;cursor:not-allowed}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .cart{position:sticky;top:8px}
@@ -56,7 +62,7 @@ input,select{background:var(--card);border:1px solid var(--line);border-radius:1
 .rcpt h3{text-align:center;font-size:1.1rem;color:#111}.rcpt .c{text-align:center}
 .rcpt .l{display:flex;justify-content:space-between;gap:8px}
 .rcpt hr{border:0;border-top:1px dashed #888;margin:8px 0}
-.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.acts button{flex:1;color:#111;background:#f1f1f1;border-color:#ccc}.acts .pri{color:#fff;background:#c4301d}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.acts button{flex:1;color:#111;background:#f1f1f1;border-color:#ccc}.acts .pri{color:#0a0e1a;background:#e8590c}
 .badge{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:999px;background:var(--oil);color:#1c1608}
 .off{font-size:.82rem;padding:2px 10px;border-radius:999px;border:1px solid var(--line)}
 @media print{body *{visibility:hidden}.rcpt,.rcpt *{visibility:visible}.overlay{position:static;background:none}.rcpt{position:absolute;left:0;top:0;max-width:none;box-shadow:none}.acts{display:none}}
@@ -77,7 +83,7 @@ function ymd(t){var x=new Date(t);return x.getFullYear()+"-"+p2(x.getMonth()+1)+
 function cl(x){return JSON.parse(JSON.stringify(x))}
 function sched(){if(!DB||S.mode==="view")return;clearTimeout(syncT);syncT=setTimeout(pushAll,1500)}
 function buildDocs(){
- var d={"shop/core":{items:S.items,batches:S.batches.slice(-100),ranges:S.ranges,pieces:S.pieces.slice(-200),cut:S.cut,shop:S.shop,foot:S.foot,low:S.low}};
+ var d={"shop/core":{items:S.items,batches:S.batches.slice(-100),ranges:S.ranges,pieces:S.pieces.slice(-200),cut:S.cut,shop:S.shop,foot:S.foot,low:S.low,snacks:S.snacks.slice(-100),recipes:S.recipes}};
  var sd={},bd={};
  S.sales.forEach(function(s){var k=ymd(s.time);(sd[k]=sd[k]||[]).push(s)});
  S.buys.forEach(function(b){var k=ymd(b.time).slice(0,7);(bd[k]=bd[k]||[]).push(b)});
@@ -122,7 +128,7 @@ var S=load()||{shop:"My Restaurant",foot:"Thank you, come again!",pins:{admin:"1
 {id:2,name:"Spaghetti (plate)",price:1200,cat:CATS[0],stock:null},
 {id:3,name:"Noodles (sachet)",price:700,cat:CATS[1],stock:null},
 {id:4,name:"Donut",price:300,cat:CATS[2],stock:null}],sales:[],nid:5};
-S.buys=S.buys||[];S.batches=S.batches||[];S.mode=S.mode||"main";S.ranges=S.ranges||{};S.pieces=S.pieces||[];S.cut=S.cut||null;S.low=S.low==null?5:S.low;S.bid=S.bid||1;
+S.buys=S.buys||[];S.batches=S.batches||[];S.snacks=S.snacks||[];S.recipes=S.recipes||{};S.mode=S.mode||"main";S.ranges=S.ranges||{};S.pieces=S.pieces||[];S.cut=S.cut||null;S.low=S.low==null?5:S.low;S.bid=S.bid||1;
 var role=null,tab="till",cat="All",cart={},pin="",msg="",view=null;
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -131,11 +137,11 @@ function dayKey(t){return new Date(t).toDateString()}
 function render(){
  var a=$("#app");
  if(!role){a.innerHTML=loginHTML();return}
- var tabs=[["till","Till"]];if(S.mode==="view")tabs=[["sales","Sales"],["settings","Settings"]];else if(role==="admin")tabs.push(["items","Items"],["buy","Purchases"],["prot","Proteins"],["sales","Sales"],["settings","Settings"]);
+ var tabs=[["till","Till"]];if(S.mode==="view")tabs=[["sales","Sales"],["settings","Settings"]];else if(role==="admin")tabs.push(["items","Items"],["buy","Purchases"],["prot","Proteins"],["snack","Snacks"],["sales","Sales"],["settings","Settings"]);
  var h='<div class="bar"><div><h2>'+esc(S.shop)+'</h2><span class="off" id="net"></span> <span class="off" id="sync"></span></div><div class="tabs">'+
  tabs.map(function(t){return '<button class="'+(tab===t[0]?"on":"")+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+'</button>'}).join("")+
  '<button class="quiet" onclick="logout()">Log out</button></div></div>';
- h+=tab==="till"?tillHTML():tab==="items"?itemsHTML():tab==="buy"?buyHTML():tab==="prot"?protHTML():tab==="sales"?salesHTML():settingsHTML();
+ h+=tab==="till"?tillHTML():tab==="items"?itemsHTML():tab==="buy"?buyHTML():tab==="prot"?protHTML():tab==="snack"?snackHTML():tab==="sales"?salesHTML():settingsHTML();
  if(view)h+=receiptHTML(view);
  a.innerHTML=h;net();var se=$("#sync");if(se)se.textContent=st;
 }
@@ -265,8 +271,8 @@ function protHTML(){
   h+='<div class="panel"><h3>'+esc(c.name)+': cutting</h3><p class="mute" style="margin:4px 0 10px">'+c.kg+' kg bought at '+N(c.cpk)+' per kg ('+N(Math.round(c.kg*c.cpk))+'). Weighed so far '+w+' kg. Left to weigh '+(Math.round((c.kg-w)*1000)/1000)+' kg.</p><div style="'+G+'"><label class="mute">Weight of this piece (kg)<input id="pw" type="number" min="0" step="any" placeholder="e.g. 0.45" onkeydown="if(event.keyCode==13)addPiece()"></label><label class="mute">Own price, only if no range fits (\u20A6)<input id="po" type="number" min="0"></label></div><button class="pri" onclick="addPiece()">Add piece</button> <button class="quiet" onclick="endCut()">Finish cutting</button>';
   h+='<h3 style="margin:16px 0 4px">Pieces cut ('+ps.length+')</h3>';
   if(!ps.length)h+='<p class="mute">Weigh a piece on your scale, type the weight, then tap Add piece.</p>';
-  ps.slice().reverse().forEach(function(p){h+='<div class="row"><span><b>'+p.w+' kg</b><div class="mute">Cost share '+N(p.cost)+' \u00B7 sells at '+N(p.price)+'</div></span><button class="quiet" onclick="delPiece('+p.id+')">Remove</button></div>'});
-  if(ps.length)h+='<div class="total"><span>Expected sales</span><span>'+N(ex)+'</span></div><p class="mute" style="margin-top:-6px">Cost share of these pieces: '+N(cs)+'. This is the raw price only. Frying oil and seasoning are not included.</p>';
+  ps.slice().reverse().forEach(function(p){h+='<div class="row"><span><b>'+p.w+' kg raw</b><div class="mute">Cost share '+N(p.cost)+' \u00B7 sells at '+N(p.price)+(p.fw?' \u00B7 shrank '+Math.round((p.w-p.fw)/p.w*100)+'%':'')+'</div></span><span style="display:flex;gap:6px;align-items:center"><input type="number" min="0" step="any" style="width:100px" placeholder="Fried kg" value="'+(p.fw||'')+'" aria-label="Weight after frying in kilos" onchange="setFried('+p.id+',this.value)"><button class="quiet" onclick="delPiece('+p.id+')">Remove</button></span></div>'});
+  if(ps.length)h+='<div class="total"><span>Expected sales</span><span>'+N(ex)+'</span></div><p class="mute" style="margin-top:-6px">Cost share of these pieces: '+N(cs)+'. This is the raw price only. Frying oil and seasoning are not included.</p>'+shrinkLine(ps);
   h+='</div>';
  }
  var ks=Object.keys(S.ranges);
@@ -308,6 +314,52 @@ function addRange(){
  S.ranges[k].sort(function(a,b){return a.from-b.from});save();render();
 }
 function delRange(ki,i){var k=Object.keys(S.ranges)[ki];S.ranges[k].splice(i,1);if(!S.ranges[k].length)delete S.ranges[k];save();render()}
+function shrinkLine(ps){var r=0,f=0,n=0;ps.forEach(function(p){if(p.fw>0){r+=p.w;f+=p.fw;n++}});return n?'<p class="mute" style="margin-top:0">After frying, '+n+(n>1?' pieces':' piece')+' weighed '+(Math.round(f*1000)/1000)+' kg from '+(Math.round(r*1000)/1000)+' kg raw. Average shrink: '+Math.round((r-f)/r*100)+'%.</p>':''}
+function setFried(id,v){var p=S.pieces.filter(function(x){return x.id===id})[0];if(!p)return;var n=parseFloat(v);p.fw=n>0?n:null;save();render()}
+var sd={item:"",rows:[{n:"",q:"",u:"",c:""}],made:""};
+var ING=["Flour","Sugar","Yeast","Milk","Butter","Salt","Egg","Baking powder","Nutmeg","Oil"];
+function snackHTML(){
+ var io='<option value="">Choose snack</option>'+S.items.map(function(i){return '<option value="'+i.id+'"'+(String(i.id)===String(sd.item)?' selected':'')+'>'+esc(i.name)+'</option>'}).join("");
+ var h='<div class="panel"><h3 style="margin-bottom:4px">Make a snack batch</h3><p class="mute" style="margin-top:0">Choose the snack, list what you measured into the mix, then enter how many you made. The pieces are added to the till count. The cost box is optional, and the app remembers the ingredients for next time.</p><datalist id="ing">'+ING.map(function(x){return '<option value="'+x+'">'}).join("")+'</datalist><label class="mute">Snack<select onchange="pickSnack(this.value)">'+io+'</select></label><h3 style="margin:14px 0 6px">Ingredients measured</h3>';
+ sd.rows.forEach(function(r,i){
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin-bottom:8px;align-items:center"><input list="ing" placeholder="Ingredient" aria-label="Ingredient" value="'+esc(r.n)+'" oninput="sd.rows['+i+'].n=this.value"><input placeholder="Amount" aria-label="Amount" value="'+esc(r.q)+'" oninput="sd.rows['+i+'].q=this.value"><input placeholder="Unit (cup, tbsp)" aria-label="Unit" value="'+esc(r.u)+'" oninput="sd.rows['+i+'].u=this.value"><input type="number" min="0" placeholder="Cost (optional)" aria-label="Cost in naira, optional" value="'+esc(r.c)+'" oninput="sd.rows['+i+'].c=this.value"><button class="quiet" onclick="rmRow('+i+')">Remove</button></div>'});
+ h+='<button onclick="addRow()">Add ingredient</button><div style="margin-top:14px"><label class="mute">Total made (e.g. doughnuts)<input type="number" min="1" placeholder="e.g. 40" value="'+esc(sd.made)+'" oninput="sd.made=this.value"></label></div><button class="pri" style="margin-top:12px" onclick="saveSnack()">Save batch</button></div>';
+ h+='<div class="panel" style="margin-top:14px"><h3>Recent snack batches</h3>';
+ if(!S.snacks.length)h+='<p class="mute">No snack batches yet.</p>';
+ S.snacks.slice(-8).reverse().forEach(function(b){h+='<div class="row"><span><b>'+esc(b.item)+': '+b.made+' made</b><div class="mute">'+b.ings.map(function(g){return esc((g.q?g.q+' '+(g.u||'')+' ':'')+g.n)}).join(', ')+(b.cost!=null?' \u00B7 costs '+N(Math.round(b.cost/b.made))+' each':'')+' \u00B7 '+new Date(b.time).toLocaleDateString("en-NG")+'</div></span><span>'+(b.cost!=null?N(b.cost):'')+'</span></div>'});
+ return h+'</div>';
+}
+function pickSnack(v){sd.item=v;var r=S.recipes[v];if(r)sd.rows=cl(r);render()}
+function addRow(){sd.rows.push({n:"",q:"",u:"",c:""});render()}
+function rmRow(i){sd.rows.splice(i,1);if(!sd.rows.length)sd.rows.push({n:"",q:"",u:"",c:""});render()}
+function saveSnack(){
+ var it=sd.item?find(sd.item):null,made=parseInt(sd.made,10);
+ var rows=sd.rows.filter(function(r){return r.n.trim()});
+ if(!it||!(made>0)||!rows.length){alert("Choose the snack, add at least one ingredient, and enter how many you made.");return}
+ var tc=0,hc=false;rows.forEach(function(r){var c=parseFloat(r.c);if(!isNaN(c)){tc+=c;hc=true}});
+ it.stock=(it.stock||0)+made;
+ if(hc)it.cpu=Math.round(tc/made);
+ S.snacks.push({id:S.bid++,time:Date.now(),item:it.name,made:made,cost:hc?tc:null,ings:cl(rows)});
+ S.recipes[it.id]=rows.map(function(r){return{n:r.n,q:r.q,u:r.u,c:""}});
+ sd={item:String(it.id),rows:cl(S.recipes[it.id]),made:""};
+ save();render();
+}
+function fixS(){S.items=S.items||[];S.sales=S.sales||[];S.buys=S.buys||[];S.batches=S.batches||[];S.snacks=S.snacks||[];S.recipes=S.recipes||{};S.ranges=S.ranges||{};S.pieces=S.pieces||[];S.cut=S.cut||null;S.low=S.low==null?5:S.low;S.bid=S.bid||1;S.nid=S.nid||1;S.n=S.n||1;S.pins=S.pins||{admin:"1234",staff:"0000"};S.shop=S.shop||"My Restaurant";S.foot=S.foot||""}
+function exportData(){
+ var j=JSON.stringify(S),b=new Blob([j],{type:"application/json"}),a=document.createElement("a");
+ a.href=URL.createObjectURL(b);a.download="restaurant-pos-backup-"+ymd(Date.now())+".json";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},3000);
+ alert("Backup saved. Look in your Downloads folder.");
+}
+function copyData(){try{navigator.clipboard.writeText(JSON.stringify(S)).then(function(){alert("Backup copied. Paste it into a note or email to keep it safe.")},function(){alert("Could not copy. Use Download backup instead.")})}catch(e){alert("Could not copy. Use Download backup instead.")}}
+function importData(inp){
+ var f=inp.files&&inp.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.items)||!Array.isArray(d.sales))throw 0;var m=S.mode;S=d;S.mode=m;fixS();pushed={};save();alert("Backup restored.");render()}catch(e){alert("That file is not a valid backup.")}};
+ r.onerror=function(){alert("Could not read that file.")};
+ r.readAsText(f);
+}
 function delBuy(id){if(arm!=="b"+id){arm="b"+id;render();return}arm=null;S.buys=S.buys.filter(function(b){return b.id!==id});save();render()}
 function itemsHTML(){
  var h='<div class="panel"><h3 style="margin-bottom:10px">Add an item</h3><div class="form"><input id="nn" placeholder="Item name"><input id="np" type="number" min="0" placeholder="Price (\u20A6)"><select id="nc">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join("")+'</select><input id="ns" type="number" min="0" placeholder="Count (optional)"><button class="pri" onclick="addItem()">Add item</button></div>';
@@ -372,7 +424,7 @@ function salesOld(){
 }
 function openR(no){view=S.sales.filter(function(x){return x.no===no})[0];render()}
 function settingsHTML(){
- return '<div class="panel" style="max-width:460px"><h3 style="margin-bottom:10px">Settings</h3><label class="mute">Restaurant name<input id="sn" value="'+esc(S.shop)+'"></label><label class="mute">Receipt message<input id="sf" value="'+esc(S.foot)+'"></label><label class="mute">Admin PIN (4 digits)<input id="pa" inputmode="numeric" maxlength="4" value="'+esc(S.pins.admin)+'"></label><label class="mute">Staff PIN (4 digits)<input id="ps" inputmode="numeric" maxlength="4" value="'+esc(S.pins.staff)+'"></label><label class="mute">This device is the<select id="sm"><option value="main"'+(S.mode==="view"?"":" selected")+'>Main device (tablet at the counter)</option><option value="view"'+(S.mode==="view"?" selected":"")+'>Report viewer (your phone)</option></select></label><p class="mute">Only one device should be the main device. A report viewer shows the main device data and replaces what is saved on it. '+esc(st)+'</p><label class="mute">Low-stock alert at (items left)<input id="sl" type="number" min="0" value="'+S.low+'"></label><p class="mute">Change the starting PINs (1234 for admin, 0000 for staff) before you use the app.</p><button class="pri" onclick="saveSet()">Save settings</button></div>';
+ return '<div class="panel" style="max-width:460px"><h3 style="margin-bottom:10px">Settings</h3><label class="mute">Restaurant name<input id="sn" value="'+esc(S.shop)+'"></label><label class="mute">Receipt message<input id="sf" value="'+esc(S.foot)+'"></label><label class="mute">Admin PIN (4 digits)<input id="pa" inputmode="numeric" maxlength="4" value="'+esc(S.pins.admin)+'"></label><label class="mute">Staff PIN (4 digits)<input id="ps" inputmode="numeric" maxlength="4" value="'+esc(S.pins.staff)+'"></label><label class="mute">This device is the<select id="sm"><option value="main"'+(S.mode==="view"?"":" selected")+'>Main device (tablet at the counter)</option><option value="view"'+(S.mode==="view"?" selected":"")+'>Report viewer (your phone)</option></select></label><p class="mute">Only one device should be the main device. A report viewer shows the main device data and replaces what is saved on it. '+esc(st)+'</p><label class="mute">Low-stock alert at (items left)<input id="sl" type="number" min="0" value="'+S.low+'"></label><p class="mute">Change the starting PINs (1234 for admin, 0000 for staff) before you use the app.</p><button class="pri" onclick="saveSet()">Save settings</button></div><div class="panel" style="max-width:460px;margin-top:14px"><h3 style="margin-bottom:6px">Backup</h3><p class="mute" style="margin-top:0">Save a copy of all your items, sales, purchases and batches. Keep it somewhere safe, such as your email or Google Drive.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pri" onclick="exportData()">Download backup</button><button onclick="copyData()">Copy backup text</button></div><label class="mute">Restore from a backup file<input type="file" accept=".json,application/json" onchange="importData(this)"></label><p class="mute">Restoring replaces everything saved on this device with the backup.</p></div>';
 }
 function saveSet(){
  var a=$("#pa").value,s=$("#ps").value;
@@ -382,6 +434,7 @@ function saveSet(){
 }
 render();
 initSync();
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
 </script>
 </body>
 </html>
