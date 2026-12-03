@@ -164,7 +164,7 @@ function logout(){role=null;cart={};view=null;render()}
 function setTab(t){tab=t;render()}
 function tillHTML(){
  var cs=["All"].concat(CATS);
- var h=lowHTML()+'<div class="till"><div><div class="chips">'+cs.map(function(c){return '<button class="'+(cat===c?"on":"")+'" onclick="setCat(this.dataset.c)" data-c="'+esc(c)+'">'+esc(c)+'</button>'}).join("")+'</div><div class="grid">';
+ var h=lowHTML()+repBar()+'<div class="till"><div><div class="chips">'+cs.map(function(c){return '<button class="'+(cat===c?"on":"")+'" onclick="setCat(this.dataset.c)" data-c="'+esc(c)+'">'+esc(c)+'</button>'}).join("")+'</div><div class="grid">';
  var list=S.items.filter(function(i){return cat==="All"||i.cat===cat});
  if(!list.length)h+='<p class="mute">No items here yet. The admin can add items on the Items tab.</p>';
  list.forEach(function(i){
@@ -407,6 +407,22 @@ function reportText(){
 function copyText(t){try{navigator.clipboard.writeText(t).then(function(){alert("Report copied. Paste it into WhatsApp or email.")},function(){alert(t)})}catch(e){alert(t)}}
 function sendReport(){var t=reportText();try{if(navigator.share){navigator.share({title:S.shop+" report",text:t}).catch(function(){});return}}catch(e){}copyText(t)}
 function waReport(){window.open("https://wa.me/?text="+encodeURIComponent(reportText()),"_blank")}
+function repBar(){
+ if(role!=="staff")return "";
+ return '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pri" onclick="sendStaffReport()">Send sales report (today)</button><button onclick="waStaffReport()">WhatsApp</button></div>';
+}
+function staffReportText(){
+ var k=dayKey(Date.now()),ts=S.sales.filter(function(s){return dayKey(s.time)===k}),tot=0,by={};
+ ts.forEach(function(s){tot+=s.total;s.lines.forEach(function(l){by[l.name]=by[l.name]||{q:0,m:0};by[l.name].q+=l.qty;by[l.name].m+=l.qty*l.price})});
+ var ks=Object.keys(by).sort(function(a,b){return by[b].m-by[a].m});
+ var t=S.shop+" sales report: "+new Date().toLocaleDateString("en-NG",{weekday:"short",day:"numeric",month:"short"})+"\n\nSales: "+N(tot)+"\nOrders: "+ts.length;
+ if(ks.length){t+="\n\nItems sold:";ks.forEach(function(n){t+="\n- "+n+": "+by[n].q+" sold, "+N(by[n].m)})}
+ var lo=S.items.filter(function(i){return i.stock!==null&&i.stock<=S.low});
+ if(lo.length){t+="\n\nRunning low:";lo.forEach(function(i){t+="\n- "+i.name+" ("+(i.stock<=0?"sold out":i.stock+" left")+")"})}
+ return t;
+}
+function sendStaffReport(){var t=staffReportText();try{if(navigator.share){navigator.share({title:S.shop+" sales report",text:t}).catch(function(){});return}}catch(e){}copyText(t)}
+function waStaffReport(){window.open("https://wa.me/?text="+encodeURIComponent(staffReportText()),"_blank")}
 function delBuy(id){if(arm!=="b"+id){arm="b"+id;render();return}arm=null;S.buys=S.buys.filter(function(b){return b.id!==id});save();render()}
 function itemsHTML(){
  var h='<div class="panel"><h3 style="margin-bottom:10px">Add an item</h3><div class="form"><input id="nn" placeholder="Item name"><input id="np" type="number" min="0" placeholder="Price (\u20A6)"><select id="nc">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join("")+'</select><input id="ns" type="number" min="0" placeholder="Count (optional)"><button class="pri" onclick="addItem()">Add item</button></div>';
