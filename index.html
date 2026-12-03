@@ -393,6 +393,20 @@ function uploadDrive(tok){
   return fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"multipart/related; boundary="+bd},body:body});
  }).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(){alert("Backed up to Google Drive, in the folder Restaurant POS Backups.")}).catch(function(){alert("Drive backup failed. Check the Client ID and that the Drive API is turned on, or download to your device instead.")});
 }
+function reportText(){
+ var d=per==="day",ts=S.sales.filter(function(s){return inPer(s.time,0)}),tot=0,by={},sp=0,sh=0;
+ ts.forEach(function(s){tot+=s.total;s.lines.forEach(function(l){by[l.name]=by[l.name]||{q:0,m:0};by[l.name].q+=l.qty;by[l.name].m+=l.qty*l.price})});
+ S.buys.forEach(function(b){if(inPer(b.time,0)){sp+=b.cost;if(b.kind===KINDS[1])sh+=b.cost}});
+ var ks=Object.keys(by).sort(function(a,b){return by[b].m-by[a].m}).slice(0,5);
+ var t=S.shop+" report: "+(d?new Date().toLocaleDateString("en-NG",{weekday:"short",day:"numeric",month:"short"}):new Date().toLocaleDateString("en-NG",{month:"long",year:"numeric"}))+"\n\nSales: "+N(tot)+"\nSpent on purchases: "+N(sp)+"\nDifference: "+N(tot-sp)+"\nOrders: "+ts.length+"\nShared ingredients spent: "+N(sh);
+ if(ks.length){t+="\n\nBest sellers:";ks.forEach(function(n){t+="\n- "+n+": "+by[n].q+" sold, "+N(by[n].m)})}
+ var lo=S.items.filter(function(i){return i.stock!==null&&i.stock<=S.low});
+ if(lo.length){t+="\n\nRunning low:";lo.forEach(function(i){t+="\n- "+i.name+" ("+(i.stock<=0?"sold out":i.stock+" left")+")"})}
+ return t;
+}
+function copyText(t){try{navigator.clipboard.writeText(t).then(function(){alert("Report copied. Paste it into WhatsApp or email.")},function(){alert(t)})}catch(e){alert(t)}}
+function sendReport(){var t=reportText();try{if(navigator.share){navigator.share({title:S.shop+" report",text:t}).catch(function(){});return}}catch(e){}copyText(t)}
+function waReport(){window.open("https://wa.me/?text="+encodeURIComponent(reportText()),"_blank")}
 function delBuy(id){if(arm!=="b"+id){arm="b"+id;render();return}arm=null;S.buys=S.buys.filter(function(b){return b.id!==id});save();render()}
 function itemsHTML(){
  var h='<div class="panel"><h3 style="margin-bottom:10px">Add an item</h3><div class="form"><input id="nn" placeholder="Item name"><input id="np" type="number" min="0" placeholder="Price (\u20A6)"><select id="nc">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join("")+'</select><input id="ns" type="number" min="0" placeholder="Count (optional)"><button class="pri" onclick="addItem()">Add item</button></div>';
@@ -419,7 +433,7 @@ function salesHTML(){
  S.buys.forEach(function(b){if(inPer(b.time,0)){sp+=b.cost;kinds[b.kind]=(kinds[b.kind]||0)+b.cost}if(inPer(b.time,-1))ps+=b.cost});
  S.sales.forEach(function(s){if(inPer(s.time,-1))pt+=s.total});
  var d=per==="day",pl=d?"yesterday":"last month",sh=kinds[KINDS[1]]||0;
- var h='<div class="tabs" style="margin-bottom:12px"><button class="'+(d?"on":"")+'" onclick="setPer(\'day\')">Today</button><button class="'+(d?"":"on")+'" onclick="setPer(\'month\')">This month</button></div>';
+ var h='<div class="tabs" style="margin-bottom:12px"><button class="'+(d?"on":"")+'" onclick="setPer(\'day\')">Today</button><button class="'+(d?"":"on")+'" onclick="setPer(\'month\')">This month</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pri" onclick="sendReport()">Send report</button><button onclick="waReport()">WhatsApp</button></div>';
  h+='<div class="stats"><div class="panel stat"><span class="mute">Sales</span><b>'+N(tot)+'</b></div><div class="panel stat"><span class="mute">Spent on purchases</span><b>'+N(sp)+'</b></div><div class="panel stat"><span class="mute">Difference</span><b style="color:'+(tot-sp<0?'var(--pepper)':'var(--ok)')+'">'+N(tot-sp)+'</b></div><div class="panel stat"><span class="mute">Orders</span><b>'+ts.length+'</b></div></div>';
  h+='<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:6px">Compared with '+pl+'</h3><div class="row"><span>Sales</span><span>'+pct(tot,pt)+' ('+pl+': '+N(pt)+')</span></div><div class="row"><span>Spending</span><span>'+pct(sp,ps)+' ('+pl+': '+N(ps)+')</span></div></div>';
  h+='<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:6px">Shared ingredients (oil, pepper, seasoning)</h3><div class="row"><span>Spent</span><span>'+N(sh)+(tot>0?' \u00B7 '+Math.round(sh/tot*100)+'% of sales':'')+'</span></div><div class="row"><span>Sales left after shared spending</span><span>'+N(tot-sh)+'</span></div>'+(d?'<p class="mute" style="margin-bottom:0">A big jerry can bought on one day makes a single day look bad. Check This month for a fairer picture.</p>':'')+'</div>';
