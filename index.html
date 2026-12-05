@@ -320,13 +320,13 @@ var sd={item:"",rows:[{n:"",q:"",u:"",c:""}],made:""};
 var ING=["Flour","Sugar","Yeast","Milk","Butter","Salt","Egg","Baking powder","Nutmeg","Oil"];
 function snackHTML(){
  var io='<option value="">Choose snack</option>'+S.items.map(function(i){return '<option value="'+i.id+'"'+(String(i.id)===String(sd.item)?' selected':'')+'>'+esc(i.name)+'</option>'}).join("");
- var h=ingrHTML()+'<div class="panel" style="margin-top:14px"><h3 style="margin-bottom:4px">Make a snack batch</h3><p class="mute" style="margin-top:0">Choose the snack, list what you measured into the mix, then enter how many you made. The pieces are added to the till count. The cost box is optional, and the app remembers the ingredients for next time.</p><datalist id="ing">'+ING.map(function(x){return '<option value="'+x+'">'}).join("")+'</datalist><label class="mute">Snack<select onchange="pickSnack(this.value)">'+io+'</select></label><h3 style="margin:14px 0 6px">Ingredients measured</h3>';
+ var h=ingrHTML()+'<div class="panel" id="sform" style="margin-top:14px"><h3 style="margin-bottom:4px">'+(sd.edit?"Edit snack batch":"Make a snack batch")+'</h3><p class="mute" style="margin-top:0">Choose the snack, list what you measured into the mix, then enter how many you made. The pieces are added to the till count. The cost box is optional, and the app remembers the ingredients for next time.</p><datalist id="ing">'+ING.map(function(x){return '<option value="'+x+'">'}).join("")+'</datalist><label class="mute">Snack<select onchange="pickSnack(this.value)">'+io+'</select></label><h3 style="margin:14px 0 6px">Ingredients measured</h3>';
  sd.rows.forEach(function(r,i){
-  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin-bottom:8px;align-items:center"><input list="ing" placeholder="Ingredient" aria-label="Ingredient" value="'+esc((autoCost(r),r.n))+'" oninput="sd.rows['+i+'].n=this.value;rowCalc('+i+')"><input placeholder="Amount" aria-label="Amount" value="'+esc(r.q)+'" oninput="sd.rows['+i+'].q=this.value;rowCalc('+i+')"><input placeholder="Unit (cup, tbsp)" aria-label="Unit" value="'+esc(r.u)+'" oninput="sd.rows['+i+'].u=this.value;rowCalc('+i+')"><input id="rc'+i+'" type="number" min="0" placeholder="Cost (automatic)" aria-label="Cost in naira, filled in automatically" value="'+esc(r.c)+'" oninput="sd.rows['+i+'].c=this.value;sd.rows['+i+'].a=false;mixUp()"><button class="quiet" onclick="rmRow('+i+')">Remove</button><div class="mute" id="rm'+i+'" style="grid-column:1/-1;font-size:.82rem">'+rowHint(r)+'</div></div>'});
- h+='<button onclick="addRow()">Add ingredient</button><div style="margin-top:14px"><label class="mute">Total made (e.g. doughnuts)<input type="number" min="1" placeholder="e.g. 40" value="'+esc(sd.made)+'" oninput="sd.made=this.value;mixUp()"></label></div><p class="mute" id="mt" style="margin:10px 0 0">'+mixInfo()+'</p><button class="pri" style="margin-top:12px" onclick="saveSnack()">Save batch</button></div>';
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin-bottom:8px;align-items:center"><label class="mute" style="font-size:.78rem">Ingredient<input list="ing" placeholder="e.g. Flour" value="'+esc((autoCost(r,1),r.n))+'" oninput="sd.rows['+i+'].n=this.value;rowCalc('+i+',1)"></label><label class="mute" style="font-size:.78rem">How many<input inputmode="decimal" placeholder="e.g. 4 or 0.5" value="'+esc(r.q)+'" oninput="sd.rows['+i+'].q=this.value;rowCalc('+i+')"></label><label class="mute" style="font-size:.78rem">Measure<input id="ru'+i+'" placeholder="cup, tbsp" value="'+esc(r.u)+'" oninput="sd.rows['+i+'].u=this.value;rowCalc('+i+')"></label><label class="mute" style="font-size:.78rem">Cost (automatic)<input id="rc'+i+'" type="number" min="0" value="'+esc(r.c)+'" oninput="sd.rows['+i+'].c=this.value;sd.rows['+i+'].a=false;mixUp()"></label><button class="quiet" onclick="rmRow('+i+')">Remove</button><div class="mute" id="rm'+i+'" style="grid-column:1/-1;font-size:.82rem">'+rowHint(r)+'</div></div>'});
+ h+='<button onclick="addRow()">Add ingredient</button><div style="margin-top:14px"><label class="mute">Total made (e.g. doughnuts)<input type="number" min="1" placeholder="e.g. 40" value="'+esc(sd.made)+'" oninput="sd.made=this.value;mixUp()"></label></div><p class="mute" id="mt" style="margin:10px 0 0">'+mixInfo()+'</p><button class="pri" style="margin-top:12px" onclick="saveSnack()">'+(sd.edit?"Save changes":"Save batch")+'</button>'+(sd.edit?' <button onclick="cancelEdit()">Cancel</button>':'')+'</div>';
  h+='<div class="panel" style="margin-top:14px"><h3>Recent snack batches</h3>';
  if(!S.snacks.length)h+='<p class="mute">No snack batches yet.</p>';
- S.snacks.slice(-8).reverse().forEach(function(b){h+='<div class="row"><span><b>'+esc(b.item)+': '+b.made+' made</b><div class="mute">'+b.ings.map(function(g){return esc((g.q?g.q+' '+(g.u||'')+' ':'')+g.n)}).join(', ')+(b.cost!=null?' \u00B7 costs '+N(Math.round(b.cost/b.made))+' each':'')+' \u00B7 '+new Date(b.time).toLocaleDateString("en-NG")+'</div></span><span>'+(b.cost!=null?N(b.cost):'')+'</span></div>'});
+ S.snacks.slice(-8).reverse().forEach(function(b){h+='<div class="row"><span><b>'+esc(b.item)+': '+b.made+' made</b><div class="mute">'+b.ings.map(function(g){return esc((g.q?g.q+' '+(g.u||'')+' ':'')+g.n)}).join(', ')+(b.cost>0?' \u00B7 costs '+N(Math.round(b.cost/b.made))+' each':'')+' \u00B7 '+new Date(b.time).toLocaleDateString("en-NG")+'</div></span><span>'+(b.cost>0?N(b.cost):'')+' <button class="quiet" onclick="editSnack('+b.id+')">Edit</button></span></div>'});
  return h+'</div>';
 }
 function pickSnack(v){sd.item=v;var r=S.recipes[v];if(r)sd.rows=cl(r);render()}
@@ -337,9 +337,9 @@ function saveSnack(){
  var rows=sd.rows.filter(function(r){return r.n.trim()});
  if(!it||!(made>0)||!rows.length){alert("Choose the snack, add at least one ingredient, and enter how many you made.");return}
  var tc=0,hc=false;rows.forEach(function(r){var c=parseFloat(r.c);if(!isNaN(c)){tc+=c;hc=true}});
- it.stock=(it.stock||0)+made;
+ var old=sd.edit?S.snacks.filter(function(x){return x.id===sd.edit})[0]:null;it.stock=Math.max(0,(it.stock||0)+made-(old?old.made:0));
  if(hc)it.cpu=Math.round(tc/made);
- S.snacks.push({id:S.bid++,time:Date.now(),item:it.name,made:made,cost:hc?tc:null,ings:cl(rows)});
+ if(old){old.item=it.name;old.made=made;old.cost=hc&&tc>0?tc:null;old.ings=cl(rows)}else S.snacks.push({id:S.bid++,time:Date.now(),item:it.name,made:made,cost:hc&&tc>0?tc:null,ings:cl(rows)});
  S.recipes[it.id]=rows.map(function(r){return{n:r.n,q:r.q,u:r.u,c:""}});
  sd={item:String(it.id),rows:cl(S.recipes[it.id]),made:""};
  save();render();
@@ -441,9 +441,9 @@ function addExp(){
  save();render();
 }
 function R2(x){return Math.round(x*100)/100}
-function autoCost(r){
+function autoCost(r,f){
  if(r.a===false)return;
- var g=S.ingr[(r.n||"").trim().toLowerCase()],q=parseFloat(r.q);
+ var g=S.ingr[(r.n||"").trim().toLowerCase()],q=parseFloat(r.q);if(f&&g&&!(r.u||"").trim())r.u=g.unit;
  if(g&&q>0&&(!(r.u||"").trim()||r.u.trim().toLowerCase()===g.unit.toLowerCase()))r.c=String(Math.round(q*g.cpu));else r.c="";
 }
 function rowHint(r){
@@ -459,7 +459,7 @@ function mixInfo(){
  return h?"Mix cost: "+N(t)+(m>0?" \u00B7 about "+N(Math.round(t/m))+" per piece":""):"";
 }
 function mixUp(){var e=document.getElementById("mt");if(e)e.textContent=mixInfo()}
-function rowCalc(i){var r=sd.rows[i];autoCost(r);var e=document.getElementById("rc"+i),m=document.getElementById("rm"+i);if(e)e.value=r.c;if(m)m.textContent=rowHint(r);mixUp()}
+function rowCalc(i,f){var r=sd.rows[i];autoCost(r,f);var e=document.getElementById("rc"+i),m=document.getElementById("rm"+i),u=document.getElementById("ru"+i);if(e)e.value=r.c;if(u&&f)u.value=r.u||"";if(m)m.textContent=rowHint(r);mixUp()}
 function ingrHTML(){
  var h='<div class="panel"><h3 style="margin-bottom:4px">Buy a snack ingredient</h3><p class="mute" style="margin-top:0">Enter what you paid and how many cups it gave you, for example one paint rubber of flour. The app works out the price of one cup and uses it automatically in your snack batches. It also saves the purchase as spending.</p><div style="'+G+'"><label class="mute">Ingredient<input id="gn" list="ing" placeholder="e.g. Flour"></label><label class="mute">What you bought<input id="gb" placeholder="e.g. 1 paint rubber"></label><label class="mute">Total paid (\u20A6)<input id="gp" type="number" min="0"></label><label class="mute">Total cups it gave<input id="gq" type="number" min="0" step="any"></label><label class="mute">Measure<input id="gu" value="cup"></label><label class="mute">Weight in kg (optional)<input id="gw" type="number" min="0" step="any"></label></div><button class="pri" onclick="addIngr()">Save ingredient price</button>';
  var ks=Object.keys(S.ingr);
@@ -475,6 +475,13 @@ function addIngr(){
  save();render();
 }
 function delIngr(ki){var k=Object.keys(S.ingr)[ki];if(arm!=="g"+ki){arm="g"+ki;render();return}arm=null;delete S.ingr[k];save();render()}
+function editSnack(id){
+ var b=S.snacks.filter(function(x){return x.id===id})[0];if(!b)return;
+ var it=S.items.filter(function(i){return i.name===b.item})[0];
+ sd={item:it?String(it.id):"",rows:cl(b.ings).map(function(g){return {n:g.n,q:g.q,u:g.u,c:""}}),made:String(b.made),edit:id};
+ render();var e=document.getElementById("sform");if(e)e.scrollIntoView();
+}
+function cancelEdit(){sd={item:"",rows:[{n:"",q:"",u:"",c:""}],made:""};render()}
 function delBuy(id){if(arm!=="b"+id){arm="b"+id;render();return}arm=null;S.buys=S.buys.filter(function(b){return b.id!==id});save();render()}
 function itemsHTML(){
  var h='<div class="panel"><h3 style="margin-bottom:10px">Add an item</h3><div class="form"><input id="nn" placeholder="Item name"><input id="np" type="number" min="0" placeholder="Price (\u20A6)"><select id="nc">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join("")+'</select><input id="ns" type="number" min="0" placeholder="Count (optional)"><button class="pri" onclick="addItem()">Add item</button></div>';
