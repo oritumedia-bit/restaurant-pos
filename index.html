@@ -71,7 +71,7 @@ input,select{background:var(--card);border:1px solid var(--line);border-radius:1
 <body>
 <div class="wrap" id="app"></div>
 <script>
-var CATS=["Cooked meals","Proteins","Stocked goods","Snacks","Drinks and other"];
+var CATS=["Cooked meals","Proteins","Stocked goods","Snacks","Packaging","Drinks and other"];
 var mem=null;
 var arm=null;
 function toast(m){var t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:12px;z-index:50;max-width:90vw;box-shadow:0 4px 16px rgba(0,0,0,.3)";document.body.appendChild(t)}t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},3500)}
@@ -137,11 +137,11 @@ function dayKey(t){return new Date(t).toDateString()}
 function render(){
  var a=$("#app");
  if(!role){a.innerHTML=loginHTML();return}
- var tabs=[["till","Till"]];if(S.mode==="view")tabs=[["sales","Sales"],["settings","Settings"]];else if(role==="admin")tabs.push(["items","Items"],["buy","Purchases"],["prot","Proteins"],["snack","Snacks"],["sales","Sales"],["settings","Settings"]);
+ var tabs=[["till","Till"]];if(S.mode==="view")tabs=[["sales","Sales"],["settings","Settings"]];else if(role==="admin")tabs.push(["items","Items"],["buy","Purchases"],["exp","Expenses"],["prot","Proteins"],["snack","Snacks"],["sales","Sales"],["settings","Settings"]);
  var h='<div class="bar"><div><h2>'+esc(S.shop)+'</h2><span class="off" id="net"></span> <span class="off" id="sync"></span></div><div class="tabs">'+
  tabs.map(function(t){return '<button class="'+(tab===t[0]?"on":"")+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+'</button>'}).join("")+
  '<button class="quiet" onclick="logout()">Log out</button></div></div>';
- h+=tab==="till"?tillHTML():tab==="items"?itemsHTML():tab==="buy"?buyHTML():tab==="prot"?protHTML():tab==="snack"?snackHTML():tab==="sales"?salesHTML():settingsHTML();
+ h+=tab==="till"?tillHTML():tab==="items"?itemsHTML():tab==="buy"?buyHTML():tab==="exp"?expHTML():tab==="prot"?protHTML():tab==="snack"?snackHTML():tab==="sales"?salesHTML():settingsHTML();
  if(view)h+=receiptHTML(view);if(bk)h+=bkHTML();
  a.innerHTML=h;net();var se=$("#sync");if(se)se.textContent=st;
 }
@@ -169,13 +169,13 @@ function tillHTML(){
  if(!list.length)h+='<p class="mute">No items here yet. The admin can add items on the Items tab.</p>';
  list.forEach(function(i){
   var out=i.stock!==null&&i.stock<=0;
-  h+='<button class="item" '+(out?"disabled":"")+' onclick="add('+i.id+')"><b>'+esc(i.name)+'</b><span class="p">'+N(i.price)+'</span>'+(i.stock!==null?'<span class="s">'+(out?"Sold out":i.stock+" left")+'</span>':"")+'</button>';
+  h+='<button class="item" '+(out?"disabled":"")+' onclick="add('+i.id+')"><b>'+esc(i.name)+'</b><span class="p">'+(i.price>0?N(i.price):"Free")+'</span>'+(i.stock!==null?'<span class="s">'+(out?"Sold out":i.stock+" left")+'</span>':"")+'</button>';
  });
  h+='</div></div><div class="panel cart"><h3>Current order</h3>';
  var ids=Object.keys(cart),tot=0;
  if(!ids.length)h+='<p class="mute">Tap an item to add it.</p>';
  ids.forEach(function(id){var i=find(id);if(!i)return;var q=cart[id];tot+=q*i.price;
-  h+='<div class="row"><div>'+esc(i.name)+'<div class="mute">'+N(i.price)+' each</div></div><div class="qty"><button onclick="chg('+id+',-1)" aria-label="Remove one">\u2212</button><b>'+q+'</b><button onclick="chg('+id+',1)" aria-label="Add one">+</button></div></div>'});
+  h+='<div class="row"><div>'+esc(i.name)+'<div class="mute">'+(i.price>0?N(i.price)+' each':'Free')+'</div></div><div class="qty"><button onclick="chg('+id+',-1)" aria-label="Remove one">\u2212</button><b>'+q+'</b><button onclick="chg('+id+',1)" aria-label="Add one">+</button></div></div>'});
  h+='<div class="total"><span>Total</span><span>'+N(tot)+'</span></div><button class="pri" style="width:100%" '+(tot?"":"disabled")+' onclick="pay()">Complete sale</button>'+(ids.length?'<button class="quiet" style="width:100%;margin-top:6px" onclick="cart={};render()">Clear order</button>':"")+'</div></div>';
  return h;
 }
@@ -196,7 +196,7 @@ function receiptText(s){
 }
 function receiptHTML(s){
  var h='<div class="overlay" onclick="if(event.target===this){view=null;render()}"><div class="rcpt"><h3>'+esc(S.shop)+'</h3><p class="c">Receipt #'+s.no+'<br>'+esc(new Date(s.time).toLocaleString("en-NG"))+'</p><hr>';
- s.lines.forEach(function(l){h+='<div class="l"><span>'+l.qty+' x '+esc(l.name)+'</span><span>'+N(l.price*l.qty)+'</span></div>'});
+ s.lines.forEach(function(l){h+='<div class="l"><span>'+l.qty+' x '+esc(l.name)+'</span><span>'+(l.price>0?N(l.price*l.qty):"Free")+'</span></div>'});
  h+='<hr><div class="l"><b>Total</b><b>'+N(s.total)+'</b></div><hr><p class="c">'+esc(S.foot)+'</p><div class="acts"><button onclick="window.print()">Print</button><button onclick="shareR('+s.no+')">Share</button><button class="pri" onclick="view=null;render()">Done</button></div></div></div>';
  return h;
 }
@@ -211,7 +211,7 @@ function lowHTML(){
  if(!l.length)return "";
  return '<div class="panel" style="border-color:var(--pepper);margin-bottom:12px"><b>Running low:</b> '+l.map(function(i){return esc(i.name)+" ("+(i.stock<=0?"sold out":i.stock+" left")+")"}).join(", ")+'. Time to restock or cook more.</div>';
 }
-var KINDS=["Raw ingredient (rice, meat, fish)","Shared (oil, pepper, seasoning)","Vegetables","Snack ingredient (flour, sugar, yeast)","Stocked goods (noodles, yam, macaroni)"];
+var KINDS=["Raw ingredient (rice, meat, fish)","Shared (oil, pepper, seasoning)","Vegetables","Snack ingredient (flour, sugar, yeast)","Stocked goods (noodles, yam, macaroni)","Packaging (takeaway packs, nylon, spoons, forks)"];
 var G='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px';
 function buyHTML(){
  var io='<option value="">None</option>'+S.items.map(function(i){return '<option value="'+i.id+'">'+esc(i.name)+'</option>'}).join("");
@@ -398,7 +398,7 @@ function reportText(){
  ts.forEach(function(s){tot+=s.total;s.lines.forEach(function(l){by[l.name]=by[l.name]||{q:0,m:0};by[l.name].q+=l.qty;by[l.name].m+=l.qty*l.price})});
  S.buys.forEach(function(b){if(inPer(b.time,0)){sp+=b.cost;if(b.kind===KINDS[1])sh+=b.cost}});
  var ks=Object.keys(by).sort(function(a,b){return by[b].m-by[a].m}).slice(0,5);
- var t=S.shop+" report: "+(d?new Date().toLocaleDateString("en-NG",{weekday:"short",day:"numeric",month:"short"}):new Date().toLocaleDateString("en-NG",{month:"long",year:"numeric"}))+"\n\nSales: "+N(tot)+"\nSpent on purchases: "+N(sp)+"\nDifference: "+N(tot-sp)+"\nOrders: "+ts.length+"\nShared ingredients spent: "+N(sh);
+ var t=S.shop+" report: "+(d?new Date().toLocaleDateString("en-NG",{weekday:"short",day:"numeric",month:"short"}):new Date().toLocaleDateString("en-NG",{month:"long",year:"numeric"}))+"\n\nSales: "+N(tot)+"\nSpent (purchases and expenses): "+N(sp)+"\nDifference: "+N(tot-sp)+"\nOrders: "+ts.length+"\nShared ingredients spent: "+N(sh);
  if(ks.length){t+="\n\nBest sellers:";ks.forEach(function(n){t+="\n- "+n+": "+by[n].q+" sold, "+N(by[n].m)})}
  var lo=S.items.filter(function(i){return i.stock!==null&&i.stock<=S.low});
  if(lo.length){t+="\n\nRunning low:";lo.forEach(function(i){t+="\n- "+i.name+" ("+(i.stock<=0?"sold out":i.stock+" left")+")"})}
@@ -423,6 +423,23 @@ function staffReportText(){
 }
 function sendStaffReport(){var t=staffReportText();try{if(navigator.share){navigator.share({title:S.shop+" sales report",text:t}).catch(function(){});return}}catch(e){}copyText(t)}
 function waStaffReport(){window.open("https://wa.me/?text="+encodeURIComponent(staffReportText()),"_blank")}
+var EXP=["Transport to market","Gas","Electricity","Salaries","Rent","Repairs","Other"];
+function expHTML(){
+ var h='<div class="panel"><h3 style="margin-bottom:4px">Record an expense</h3><p class="mute" style="margin-top:0">Transport to the market, gas, electricity, salaries, rent and so on. These are counted in your daily and monthly reports.</p><div style="'+G+'"><label class="mute">Type<select id="et">'+EXP.map(function(x){return '<option>'+x+'</option>'}).join("")+'</select></label><label class="mute">Amount paid (\u20A6)<input id="ea" type="number" min="0"></label><label class="mute">Note, optional<input id="en" placeholder="e.g. keke to Mile 12"></label><label class="mute">Date<input id="ed" type="date" value="'+ymd(Date.now())+'"></label></div><button class="pri" onclick="addExp()">Save expense</button></div>';
+ h+='<div class="panel" style="margin-top:14px"><h3>Recent expenses</h3>';
+ var l=S.buys.filter(function(b){return b.kind.indexOf("Expense: ")===0}).sort(function(a,b){return b.time-a.time}).slice(0,20);
+ if(!l.length)h+='<p class="mute">No expenses recorded yet.</p>';
+ l.forEach(function(b){h+='<div class="row"><span><b>'+esc(b.name)+'</b><div class="mute">'+esc(b.kind.slice(9))+' \u00B7 '+new Date(b.time).toLocaleDateString("en-NG")+'</div></span><span>'+N(b.cost)+' <button class="quiet" onclick="delBuy('+b.id+')">'+(arm==="b"+b.id?"Tap again to delete":"Delete")+'</button></span></div>'});
+ return h+'</div>';
+}
+function addExp(){
+ var a=parseFloat($("#ea").value),t=$("#et").value,d=$("#ed").value,n=$("#en").value.trim();
+ if(isNaN(a)||a<=0){alert("Enter the amount you paid.");return}
+ var tm=d?new Date(d+"T12:00:00").getTime():Date.now();
+ if(isNaN(tm))tm=Date.now();
+ S.buys.push({id:S.bid++,time:tm,name:n||t,kind:"Expense: "+t,qty:"",unit:"",cost:a});
+ save();render();
+}
 function delBuy(id){if(arm!=="b"+id){arm="b"+id;render();return}arm=null;S.buys=S.buys.filter(function(b){return b.id!==id});save();render()}
 function itemsHTML(){
  var h='<div class="panel"><h3 style="margin-bottom:10px">Add an item</h3><div class="form"><input id="nn" placeholder="Item name"><input id="np" type="number" min="0" placeholder="Price (\u20A6)"><select id="nc">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join("")+'</select><input id="ns" type="number" min="0" placeholder="Count (optional)"><button class="pri" onclick="addItem()">Add item</button></div>';
@@ -450,7 +467,7 @@ function salesHTML(){
  S.sales.forEach(function(s){if(inPer(s.time,-1))pt+=s.total});
  var d=per==="day",pl=d?"yesterday":"last month",sh=kinds[KINDS[1]]||0;
  var h='<div class="tabs" style="margin-bottom:12px"><button class="'+(d?"on":"")+'" onclick="setPer(\'day\')">Today</button><button class="'+(d?"":"on")+'" onclick="setPer(\'month\')">This month</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pri" onclick="sendReport()">Send report</button><button onclick="waReport()">WhatsApp</button></div>';
- h+='<div class="stats"><div class="panel stat"><span class="mute">Sales</span><b>'+N(tot)+'</b></div><div class="panel stat"><span class="mute">Spent on purchases</span><b>'+N(sp)+'</b></div><div class="panel stat"><span class="mute">Difference</span><b style="color:'+(tot-sp<0?'var(--pepper)':'var(--ok)')+'">'+N(tot-sp)+'</b></div><div class="panel stat"><span class="mute">Orders</span><b>'+ts.length+'</b></div></div>';
+ h+='<div class="stats"><div class="panel stat"><span class="mute">Sales</span><b>'+N(tot)+'</b></div><div class="panel stat"><span class="mute">Spent (purchases and expenses)</span><b>'+N(sp)+'</b></div><div class="panel stat"><span class="mute">Difference</span><b style="color:'+(tot-sp<0?'var(--pepper)':'var(--ok)')+'">'+N(tot-sp)+'</b></div><div class="panel stat"><span class="mute">Orders</span><b>'+ts.length+'</b></div></div>';
  h+='<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:6px">Compared with '+pl+'</h3><div class="row"><span>Sales</span><span>'+pct(tot,pt)+' ('+pl+': '+N(pt)+')</span></div><div class="row"><span>Spending</span><span>'+pct(sp,ps)+' ('+pl+': '+N(ps)+')</span></div></div>';
  h+='<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:6px">Shared ingredients (oil, pepper, seasoning)</h3><div class="row"><span>Spent</span><span>'+N(sh)+(tot>0?' \u00B7 '+Math.round(sh/tot*100)+'% of sales':'')+'</span></div><div class="row"><span>Sales left after shared spending</span><span>'+N(tot-sh)+'</span></div>'+(d?'<p class="mute" style="margin-bottom:0">A big jerry can bought on one day makes a single day look bad. Check This month for a fairer picture.</p>':'')+'</div>';
  var ks=Object.keys(by).sort(function(a,b){return by[b].m-by[a].m});
